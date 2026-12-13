@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>تقويمي — ميلادي وهجري</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #18233c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --today-ring: #f59e0b;
+      --today-bg: rgba(245, 158, 11, 0.14);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.12);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --today-ring: #d97706;
+      --today-bg: rgba(217, 119, 6, 0.12);
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 92px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+
+    .prayer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .countdown-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .countdown-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .countdown-timer {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      direction: ltr;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .city-badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .prayer-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .prayer-item.next {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .prayer-name {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .prayer-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .month-title-wrap {
+      text-align: center;
+      flex: 1;
+    }
+
+    .month-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .month-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-cell {
+      min-height: 60px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+
+    .day-cell:hover {
+      border-color: var(--accent);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .day-cell.selected {
+      outline: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .day-cell.is-today {
+      border: 2px solid var(--today-ring);
+      background: var(--today-bg);
+    }
+
+    .day-cell.is-today::after {
+      content: "اليوم";
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--today-ring);
+    }
+
+    .primary-num {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .secondary-num {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dots {
+      display: flex;
+      gap: 3px;
+      margin-top: 3px;
+      min-height: 6px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .events-panel h2 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .event-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .event-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: pre-wrap;
+    }
+
+    .event-time {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .prayers-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .day-cell {
+        min-height: 54px;
+        padding: 5px;
+      }
+      .primary-num {
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="card topbar">
+      <div class="brand">
+        <h1>تقويمي</h1>
+        <p id="todaySummary">جارٍ التحميل...</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="todayBtn" type="button">اليوم</button>
+        <button class="btn" id="openDisplayBtn" type="button">العرض</button>
+        <button class="btn" id="openSettingsBtn" type="button">الضبط</button>
+      </div>
+    </header>
+
+    <section class="card" id="prayerSection">
+      <div class="prayer-header">
+        <div class="countdown-box">
+          <span class="countdown-label" id="nextPrayerLabel">متبقي على الصلاة القادمة</span>
+          <span class="countdown-timer" id="prayerCountdown">--:--:--</span>
+        </div>
+        <span class="city-badge" id="cityBadge">الطائف</span>
+      </div>
+      <div class="prayers-grid" id="prayersGrid"></div>
+    </section>
+
+    <section class="card" id="calendarCard">
+      <div class="month-bar">
+        <button class="btn" id="prevMonthBtn" type="button" aria-label="الشهر السابق">‹</button>
+        <div class="month-title-wrap">
+          <h2 class="month-title" id="monthTitle">الشهر</h2>
+          <div class="month-sub" id="monthSub">التاريخ المقابل</div>
+        </div>
+        <button class="btn" id="nextMonthBtn" type="button" aria-label="الشهر التالي">›</button>
+      </div>
+
+      <div class="weekdays">
+        <div>السبت</div>
+        <div>الأحد</div>
+        <div>الإثنين</div>
+        <div>الثلاثاء</div>
+        <div>الأربعاء</div>
+        <div>الخميس</div>
+        <div>الجمعة</div>
+      </div>
+
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+
+    <section class="card events-panel" id="eventsSection">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <h2 id="selectedDateHeading" style="margin:0;">مواعيد اليوم</h2>
+        <button class="btn btn-primary" id="addForSelectedBtn" type="button">+ إضافة</button>
+      </div>
+      <div class="event-list" id="eventsList"></div>
+    </section>
+  </div>
+
+  <button class="fab" id="fabAddBtn" type="button" aria-label="إضافة موعد">+</button>
+
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="eventModalTitle">إضافة موعد</h3>
+        <button class="btn" id="closeEventModal" type="button">✕</button>
+      </div>
+      <form id="eventForm">
+        <input type="hidden" id="editingEventId" />
+        <div class="field">
+          <label for="eventDate">التاريخ الميلادي</label>
+          <input type="date" id="eventDate" required />
+        </div>
+        <div class="field">
+          <label for="eventTime">الوقت (اختياري)</label>
+          <input type="time" id="eventTime" />
+        </div>
+        <div class="field">
+          <label for="eventTitle">العنوان</label>
+          <input type="text" id="eventTitle" placeholder="مثال: مناوبة الصيدلية أو موعد مراجعة" required />
+        </div>
+        <div class="field">
+          <label for="eventNote">ملاحظات (اختياري)</label>
+          <textarea id="eventNote" rows="3" placeholder="تفاصيل إضافية..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-danger hidden" id="deleteEventBtn" type="button">حذف</button>
+          <button class="btn" id="cancelEventBtn" type="button">إلغاء</button>
+          <button class="btn btn-primary" type="submit">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="displayModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>طريقة العرض</h3>
+        <button class="btn" id="closeDisplayModal" type="button">✕</button>
+      </div>
+
+      <div class="switch-row">
+        <span>التقويم الأساسي</span>
+        <select id="primaryCalendarSelect" class="btn">
+          <option value="gregorian">ميلادي أساسي</option>
+          <option value="hijri">هجري أساسي</option>
+        </select>
+      </div>
+
+      <div class="switch-row">
+        <span>المظهر</span>
+        <select id="themeSelect" class="btn">
+          <option value="dark">ليلي</option>
+          <option value="light">نهاري</option>
+        </select>
+      </div>
+
+      <div class="switch-row">
+        <span>إظهار مواقيت الصلاة والعد التنازلي</span>
+        <input type="checkbox" id="showPrayersToggle" />
+      </div>
+
+      <div class="switch-row">
+        <span>إظهار لوحة المواعيد</span>
+        <input type="checkbox" id="showEventsToggle" />
+      </div>
+
+      <div class="switch-row">
+        <span>إظهار التاريخ الثانوي داخل الأيام</span>
+        <input type="checkbox" id="showSecondaryToggle" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="saveDisplayBtn" type="button">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>الضبط والنسخ الاحتياطي</h3>
+        <button class="btn" id="closeSettingsModal" type="button">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="citySelect">المدينة لمواقيت الصلاة</label>
+        <select id="citySelect">
+          <option value="taif">الطائف (21.2703, 40.4158)</option>
+          <option value="makkah">مكة المكرمة (21.3891, 39.8579)</option>
+          <option value="jeddah">جدة (21.4858, 39.1925)</option>
+          <option value="riyadh">الرياض (24.7136, 46.6753)</option>
+          <option value="madinah">المدينة المنورة (24.5247, 39.5692)</option>
+          <option value="dammam">الدمام (26.4207, 50.0888)</option>
+          <option value="abha">أبها (18.2164, 42.5053)</option>
+          <option value="cairo">القاهرة (30.0444, 31.2357)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="prayerOffsetInput">تعديل الدقائق لمواقيت الصلاة (± دقيقة)</label>
+        <input type="number" id="prayerOffsetInput" min="-60" max="60" step="1" />
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+      <div class="field">
+        <label>النسخة الاحتياطية (JSON)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="exportJsonBtn" type="button">تصدير نسخة احتياطية</button>
+          <button class="btn" id="importJsonBtn" type="button">استيراد نسخة احتياطية</button>
+          <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" />
+        </div>
+        <p id="backupStatus" style="font-size:0.78rem;color:var(--muted);margin:6px 0 0;"></p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button">حفظ الضبط</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "taqwimi_state_v1";
+
+    const CITIES = {
+      taif:    { name: "الطائف", lat: 21.2703, lng: 40.4158, tz: 3 },
+      makkah:  { name: "مكة المكرمة", lat: 21.3891, lng: 39.8579, tz: 3 },
+      jeddah:  { name: "جدة", lat: 21.4858, lng: 39.1925, tz: 3 },
+      riyadh:  { name: "الرياض", lat: 24.7136, lng: 46.6753, tz: 3 },
+      madinah: { name: "المدينة المنورة", lat: 24.5247, lng: 39.5692, tz: 3 },
+      dammam:  { name: "الدمام", lat: 26.4207, lng: 50.0888, tz: 3 },
+      abha:    { name: "أبها", lat: 18.2164, lng: 42.5053, tz: 3 },
+      cairo:   { name: "القاهرة", lat: 30.0444, lng: 31.2357, tz: 2 }
+    };
+
+    const defaultState = () => {
+      const now = new Date();
+      return {
+        viewYear: now.getFullYear(),
+        viewMonth: now.getMonth(),
+        selectedDate: formatDateISO(now),
+        settings: {
+          primaryCalendar: "gregorian",
+          theme: "dark",
+          showPrayers: true,
+          showEvents: true,
+          showSecondary: true,
+          city: "taif",
+          prayerOffsetMinutes: 0
+        },
+        events: []
+      };
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          viewYear: typeof parsed.viewYear === "number" ? parsed.viewYear : base.viewYear,
+          viewMonth: typeof parsed.viewMonth === "number" ? parsed.viewMonth : base.viewMonth,
+          selectedDate: typeof parsed.selectedDate === "string" ? parsed.selectedDate : base.selectedDate,
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          events: Array.isArray(parsed.events) ? parsed.events : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function pad2(n) {
+      return String(Math.floor(Math.abs(n))).padStart(2, "0");
+    }
+
+    function formatDateISO(date) {
+      return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+    }
+
+    function parseDateISO(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getHijriParts(date) {
+      const formatter = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+        day: "numeric",
+        month: "numeric",
+        year: "numeric"
+      });
+      const parts = formatter.formatToParts(date);
+      const day = Number(parts.find(p => p.type === "day")?.value || 1);
+      const month = Number(parts.find(p => p.type === "month")?.value || 1);
+      const year = Number(parts.find(p => p.type === "year")?.value || 1448);
+
+      const monthNameFormatter = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+        month: "long"
+      });
+      const monthName = monthNameFormatter.format(date);
+
+      return { day, month, year, monthName };
+    }
+
+    function getGregorianMonthName(date) {
+      return new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric" }).format(date);
+    }
+
+    function formatArabicFullDate(date) {
+      const gStr = new Intl.DateTimeFormat("ar-EG", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(date);
+      const h = getHijriParts(date);
+      return `${gStr} — ${h.day} ${h.monthName} ${h.year} هـ`;
+    }
+
+    function deg2rad(d) { return (d * Math.PI) / 180; }
+    function rad2deg(r) { return (r * 180) / Math.PI; }
+    function fixHour(a) { return a - 24 * Math.floor(a / 24); }
+
+    function julianDate(year, month, day) {
+      if (month <= 2) {
+        year -= 1;
+        month += 12;
+      }
+      const A = Math.floor(year / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+    }
+
+    function sunPosition(jd) {
+      const D = jd - 2451545.0;
+      const g = fixHour(357.529 + 0.98560028 * D);
+      const q = fixHour(280.459 + 0.98564736 * D);
+      const L = fixHour(q + 1.915 * Math.sin(deg2rad(g)) + 0.020 * Math.sin(deg2rad(2 * g)));
+      const e = 23.439 - 0.00000036 * D;
+      const RA = rad2deg(Math.atan2(Math.cos(deg2rad(e)) * Math.sin(deg2rad(L)), Math.cos(deg2rad(L)))) / 15;
+      const eqT = q / 15 - fixHour(RA);
+      const decl = rad2deg(Math.asin(Math.sin(deg2rad(e)) * Math.sin(deg2rad(L))));
+      return { decl, eqT };
+    }
+
+    function computePrayerTimesForDate(date, cityKey, offsetMinutes) {
+      const city = CITIES[cityKey] || CITIES.taif;
+      const jd = julianDate(date.getFullYear(), date.getMonth() + 1, date.getDate()) - city.lng / (15 * 24);
+      const { decl, eqT } = sunPosition(jd);
+      const dhuhr = fixHour(12 + city.tz - city.lng / 15 - eqT);
+
+      const latRad = deg2rad(city.lat);
+      const declRad = deg2rad(decl);
+
+      function hourAngle(angle) {
+        const cosH =
+          (-Math.sin(deg2rad(angle)) - Math.sin(latRad) * Math.sin(declRad)) /
+          (Math.cos(latRad) * Math.cos(declRad));
+        const clamped = Math.max(-1, Math.min(1, cosH));
+        return rad2deg(Math.acos(clamped)) / 15;
+      }
+
+      const fajrAngle = 18.5;
+      const sunriseAngle = 0.833;
+      const maghribAngle = 0.833;
+
+      const fajr = dhuhr - hourAngle(fajrAngle);
+      const sunrise = dhuhr - hourAngle(sunriseAngle);
+
+      const tanDiff = Math.abs(latRad - declRad);
+      const asrAngle = rad2deg(Math.atan(1 / (1 + Math.tan(tanDiff))));
+      const asr = dhuhr + hourAngle(asrAngle);
+
+      const maghrib = dhuhr + hourAngle(maghribAngle);
+      const isha = maghrib + 1.5;
+
+      const items = [
+        { key: "fajr", name: "الفجر", hours: fajr },
+        { key: "sunrise", name: "الشروق", hours: sunrise },
+        { key: "dhuhr", name: "الظهر", hours: dhuhr },
+        { key: "asr", name: "العصر", hours: asr },
+        { key: "maghrib", name: "المغرب", hours: maghrib },
+        { key: "isha", name: "العشاء", hours: isha }
+      ];
+
+      return items.map(item => {
+        const totalSeconds = Math.round(fixHour(item.hours) * 3600) + offsetMinutes * 60;
+        const normalizedSec = ((totalSeconds % 86400) + 86400) % 86400;
+        const h = Math.floor(normalizedSec / 3600);
+        const m = Math.floor((normalizedSec % 3600) / 60);
+        const s = normalizedSec % 60;
+        const dt = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, s);
+        const formatted12 = new Intl.DateTimeFormat("ar-EG", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true
+        }).format(dt);
+        return { ...item, dateObj: dt, formatted12 };
+      });
+    }
+
+    function updatePrayerCountdown() {
+      const prayerSection = document.getElementById("prayerSection");
+      if (!state.settings.showPrayers) {
+        prayerSection.classList.add("hidden");
+        return;
+      }
+      prayerSection.classList.remove("hidden");
+
+      const city = CITIES[state.settings.city] || CITIES.taif;
+      document.getElementById("cityBadge").textContent = city.name;
+
+      const now = new Date();
+      const todayPrayers = computePrayerTimesForDate(now, state.settings.city, state.settings.prayerOffsetMinutes);
+
+      let nextPrayer = todayPrayers.find(p => p.dateObj > now);
+      if (!nextPrayer) {
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrowPrayers = computePrayerTimesForDate(tomorrow, state.settings.city, state.settings.prayerOffsetMinutes);
+        nextPrayer = tomorrowPrayers[0];
+      }
+
+      const diffMs = Math.max(0, nextPrayer.dateObj - now);
+      const totalSec = Math.floor(diffMs / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      document.getElementById("nextPrayerLabel").textContent = `متبقي على ${nextPrayer.name}`;
+      document.getElementById("prayerCountdown").textContent = `${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
+
+      const grid = document.getElementById("prayersGrid");
+      grid.innerHTML = "";
+      todayPrayers.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "prayer-item" + (p.key === nextPrayer.key && p.dateObj >= now ? " next" : "");
+        div.innerHTML = `
+          <div class="prayer-name">${p.name}</div>
+          <div class="prayer-time">${p.formatted12}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("light", state.settings.theme === "light");
+
+      const now = new Date();
+      const todayISO = formatDateISO(now);
+      document.getElementById("todaySummary").textContent = formatArabicFullDate(now);
+
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      const firstOfMonth = new Date(year, month, 1);
+      const lastOfMonth = new Date(year, month + 1, 0);
+      const daysInMonth = lastOfMonth.getDate();
+
+      const startWeekdaySat = (firstOfMonth.getDay() + 1) % 7;
+
+      const hijriFirst = getHijriParts(firstOfMonth);
+      const hijriLast = getHijriParts(lastOfMonth);
+
+      const isHijriPrimary = state.settings.primaryCalendar === "hijri";
+
+      if (isHijriPrimary) {
+        document.getElementById("monthTitle").textContent =
+          hijriFirst.monthName === hijriLast.monthName
+            ? `${hijriFirst.monthName} ${hijriFirst.year} هـ`
+            : `${hijriFirst.monthName} / ${hijriLast.monthName} ${hijriLast.year} هـ`;
+        document.getElementById("monthSub").textContent = getGregorianMonthName(firstOfMonth);
+      } else {
+        document.getElementById("monthTitle").textContent = getGregorianMonthName(firstOfMonth);
+        document.getElementById("monthSub").textContent =
+          hijriFirst.monthName === hijriLast.monthName
+            ? `${hijriFirst.monthName} ${hijriFirst.year} هـ`
+            : `${hijriFirst.monthName} - ${hijriLast.monthName} ${hijriLast.year} هـ`;
+      }
+
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < startWeekdaySat; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "day-cell empty";
+        grid.appendChild(emptyCell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const iso = formatDateISO(dateObj);
+        const hijri = getHijriParts(dateObj);
+        const dayEvents = state.events.filter(ev => ev.date === iso);
+
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (iso === todayISO) cell.classList.add("is-today");
+        if (iso === state.selectedDate) cell.classList.add("selected");
+
+        const primaryVal = isHijriPrimary ? hijri.day : d;
+        const secondaryVal = isHijriPrimary ? `${d}` : `${hijri.day}`;
+
+        const dotsHtml = dayEvents.slice(0, 4).map(() => `<span class="dot"></span>`).join("");
+
+        cell.innerHTML = `
+          <div class="primary-num">${primaryVal}</div>
+          <div>
+            ${state.settings.showSecondary ? `<div class="secondary-num">${secondaryVal}</div>` : ""}
+            <div class="dots">${dotsHtml}</div>
+          </div>
+        `;
+
+        cell.addEventListener("click", () => {
+          state.selectedDate = iso;
+          saveState();
+          renderAll();
+        });
+
+        grid.appendChild(cell);
+      }
+
+      renderEventsPanel();
+      updatePrayerCountdown();
+    }
+
+    function renderEventsPanel() {
+      const section = document.getElementById("eventsSection");
+      if (!state.settings.showEvents) {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+
+      const selDate = parseDateISO(state.selectedDate);
+      document.getElementById("selectedDateHeading").textContent =
+        `مواعيد ${new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long" }).format(selDate)}`;
+
+      const list = document.getElementById("eventsList");
+      const dayEvents = state.events.filter(ev => ev.date === state.selectedDate);
+
+      if (!dayEvents.length) {
+        list.innerHTML = `<div class="empty-state">لا توجد مواعيد مسجلة في هذا اليوم.</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      dayEvents.forEach(ev => {
+        const row = document.createElement("div");
+        row.className = "event-item";
+        row.innerHTML = `
+          <div>
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+            ${ev.note ? `<div class="event-note">${escapeHtml(ev.note)}</div>` : ""}
+            ${ev.time ? `<div class="event-time">الساعة: ${escapeHtml(ev.time)}</div>` : ""}
+          </div>
+          <button class="btn" type="button">تعديل</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => openEventModal(ev));
+        list.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const eventModal = document.getElementById("eventModal");
+    function openEventModal(existing = null) {
+      document.getElementById("editingEventId").value = existing ? existing.id : "";
+      document.getElementById("eventDate").value = existing ? existing.date : state.selectedDate;
+      document.getElementById("eventTime").value = existing ? (existing.time || "") : "";
+      document.getElementById("eventTitle").value = existing ? existing.title : "";
+      document.getElementById("eventNote").value = existing ? (existing.note || "") : "";
+      document.getElementById("eventModalTitle").textContent = existing ? "تعديل موعد" : "إضافة موعد";
+      document.getElementById("deleteEventBtn").classList.toggle("hidden", !existing);
+      eventModal.classList.add("open");
+    }
+
+    function closeEventModal() {
+      eventModal.classList.remove("open");
+    }
+
+    document.getElementById("fabAddBtn").addEventListener("click", () => openEventModal(null));
+    document.getElementById("addForSelectedBtn").addEventListener("click", () => openEventModal(null));
+    document.getElementById("closeEventModal").addEventListener("click", closeEventModal);
+    document.getElementById("cancelEventBtn").addEventListener("click", closeEventModal);
+
+    document.getElementById("eventForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("editingEventId").value;
+      const date = document.getElementById("eventDate").value;
+      const time = document.getElementById("eventTime").value;
+      const title = document.getElementById("eventTitle").value.trim();
+      const note = document.getElementById("eventNote").value.trim();
+      if (!date || !title) return;
+
+      if (id) {
+        const idx = state.events.findIndex(item => item.id === id);
+        if (idx !== -1) {
+          state.events[idx] = { ...state.events[idx], date, time, title, note };
+        }
+      } else {
+        state.events.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          date,
+          time,
+          title,
+          note
+        });
+      }
+
+      state.selectedDate = date;
+      const dObj = parseDateISO(date);
+      state.viewYear = dObj.getFullYear();
+      state.viewMonth = dObj.getMonth();
+
+      saveState();
+      closeEventModal();
+      renderAll();
+    });
+
+    document.getElementById("deleteEventBtn").addEventListener("click", () => {
+      const id = document.getElementById("editingEventId").value;
+      if (!id) return;
+      state.events = state.events.filter(item => item.id !== id);
+      saveState();
+      closeEventModal();
+      renderAll();
+    });
+
+    const displayModal = document.getElementById("displayModal");
+    document.getElementById("openDisplayBtn").addEventListener("click", () => {
+      document.getElementById("primaryCalendarSelect").value = state.settings.primaryCalendar;
+      document.getElementById("themeSelect").value = state.settings.theme;
+      document.getElementById("showPrayersToggle").checked = state.settings.showPrayers;
+      document.getElementById("showEventsToggle").checked = state.settings.showEvents;
+      document.getElementById("showSecondaryToggle").checked = state.settings.showSecondary;
+      displayModal.classList.add("open");
+    });
+
+    document.getElementById("closeDisplayModal").addEventListener("click", () => displayModal.classList.remove("open"));
+    document.getElementById("saveDisplayBtn").addEventListener("click", () => {
+      state.settings.primaryCalendar = document.getElementById("primaryCalendarSelect").value;
+      state.settings.theme = document.getElementById("themeSelect").value;
+      state.settings.showPrayers = document.getElementById("showPrayersToggle").checked;
+      state.settings.showEvents = document.getElementById("showEventsToggle").checked;
+      state.settings.showSecondary = document.getElementById("showSecondaryToggle").checked;
+      saveState();
+      displayModal.classList.remove("open");
+      renderAll();
+    });
+
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("citySelect").value = state.settings.city;
+      document.getElementById("prayerOffsetInput").value = state.settings.prayerOffsetMinutes;
+      document.getElementById("backupStatus").textContent = "";
+      settingsModal.classList.add("open");
+    });
+
+    document.getElementById("closeSettingsModal").addEventListener("click", () => settingsModal.classList.remove("open"));
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state.settings.city = document.getElementById("citySelect").value;
+      const offsetVal = parseInt(document.getElementById("prayerOffsetInput").value, 10);
+      state.settings.prayerOffsetMinutes = Number.isFinite(offsetVal) ? Math.max(-60, Math.min(60, offsetVal)) : 0;
+      saveState();
+      settingsModal.classList.remove("open");
+      renderAll();
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = {
+        app: "taqwimi",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        events: state.events
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `taqwimi-backup-${formatDateISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("backupStatus").textContent = "تم تصدير النسخة الاحتياطية بنجاح.";
+    });
+
+    const importFileInput = document.getElementById("importJsonFile");
+    document.getElementById("importJsonBtn").addEventListener("click", () => importFileInput.click());
+
+    importFileInput.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.events)) {
+          throw new Error("صيغة الملف غير متوافقة");
+        }
+        state.events = data.events;
+        if (data.settings && typeof data.settings === "object") {
+          state.settings = { ...state.settings, ...data.settings };
+        }
+        saveState();
+        renderAll();
+        document.getElementById("backupStatus").textContent = `تم استيراد ${data.events.length} موعداً بنجاح.`;
+      } catch {
+        document.getElementById("backupStatus").textContent = "تعذر قراءة ملف النسخة الاحتياطية. تأكد من أنه ملف JSON صحيح.";
+      } finally {
+        importFileInput.value = "";
+      }
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      const d = new Date(state.viewYear, state.viewMonth - 1, 1);
+      state.viewYear = d.getFullYear();
+      state.viewMonth = d.getMonth();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      const d = new Date(state.viewYear, state.viewMonth + 1, 1);
+      state.viewYear = d.getFullYear();
+      state.viewMonth = d.getMonth();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const now = new Date();
+      state.viewYear = now.getFullYear();
+      state.viewMonth = now.getMonth();
+      state.selectedDate = formatDateISO(now);
+      saveState();
+      renderAll();
+    });
+
+    renderAll();
+    setInterval(updatePrayerCountdown, 1000);
+  </script>
+</body>
+</html>
